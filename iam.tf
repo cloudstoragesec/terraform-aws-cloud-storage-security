@@ -678,6 +678,7 @@ resource "aws_iam_role_policy" "agent_task" {
           "sns:GetSubscriptionAttributes",
           "sns:ListSubscriptionsByTopic",
           "sqs:*Message",
+          "sqs:ChangeMessageVisibility",
           "sqs:GetQueueAttributes",
           "ssm:GetDocument",
           "ssm:GetParameters",
