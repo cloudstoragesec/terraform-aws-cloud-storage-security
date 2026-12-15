@@ -23,6 +23,9 @@ resource "aws_ecs_service" "main" {
   tags = merge({ (local.application_tag_key) = "ConsoleService" },
     var.custom_resource_tags
   )
+
+  # The Console's first boot copies Cognito role groups into its role table; the initial admin must be in Admins by then
+  depends_on = [aws_cognito_user_in_group.admin]
   lifecycle {
     precondition {
       condition     = var.subnet_a_id != var.subnet_b_id
@@ -57,6 +60,9 @@ resource "aws_ecs_service" "with_load_balancer" {
     var.custom_resource_tags
   )
 
+
+  # The Console's first boot copies Cognito role groups into its role table; the initial admin must be in Admins by then
+  depends_on = [aws_cognito_user_in_group.admin]
   lifecycle {
     precondition {
       condition     = var.existing_target_group_arn == null || !var.configure_load_balancer && var.trusted_load_balancer_network != ""
