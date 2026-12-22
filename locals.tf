@@ -81,4 +81,26 @@ locals {
   api_agent_multi_engine_scanning_mode = var.api_agent_scanning_engine == "All" ? "All" : "Disabled"
   enable_sso                           = var.sso_provider_name != null && var.sso_metadata_url != null
   sso_domain_prefix                    = "css-${local.account_id}-${local.application_id}"
+  # Changes when an API Agent value the Console applies in IaC mode changes, so the Console task is replaced
+  # and applies it on boot. The Console task definition depends_on the SSM parameters, so it changes only after
+  # they are written.
+  api_agent_settings_fingerprint = var.api_agent_deploy && var.api_agent_settings_managed_by == "IaC" ? sha256(jsonencode({
+    api_agent_settings_managed_by      = var.api_agent_settings_managed_by
+    api_agent_min_agents               = var.api_agent_min_agents
+    api_agent_max_agents               = var.api_agent_max_agents
+    api_agent_cpu                      = var.api_agent_cpu
+    api_agent_memory                   = var.api_agent_memory
+    api_agent_disk_size                = var.api_agent_disk_size
+    api_agent_max_scanning_concurrency = var.api_agent_max_scanning_concurrency
+    api_agent_reject_when_at_capacity  = var.api_agent_reject_when_at_capacity
+    api_agent_max_queue_wait_seconds   = var.api_agent_max_queue_wait_seconds
+    api_agent_inbound_cidr             = var.api_agent_inbound_cidr
+    api_agent_ssl_cert_arn             = var.api_agent_ssl_cert_arn
+    api_agent_subnets                  = var.api_agent_subnets
+    api_agent_lb_subnets               = var.api_agent_lb_subnets
+    api_agent_scanning_engine          = var.api_agent_scanning_engine
+    api_agent_async_scanning           = var.api_agent_enable_asynchronous_scanning
+    api_agent_vpc                      = var.api_agent_vpc
+    api_agent_internet_facing_lb       = var.api_agent_internet_facing_lb
+  })) : "Console"
 }

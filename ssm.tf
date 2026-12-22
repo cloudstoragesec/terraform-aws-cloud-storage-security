@@ -590,3 +590,31 @@ resource "aws_ssm_parameter" "api_agent_enable_asynchronous_scanning" {
   type  = "String"
   value = var.api_agent_enable_asynchronous_scanning
 }
+
+resource "aws_ssm_parameter" "api_agent_max_scanning_concurrency" {
+  count = var.api_agent_deploy ? 1 : 0
+  name  = "/${local.ssm_path_prefix}/Config/ApiAgentMaxScanningConcurrency"
+  type  = "String"
+  value = var.api_agent_max_scanning_concurrency
+}
+
+resource "aws_ssm_parameter" "api_agent_reject_when_at_capacity" {
+  count = var.api_agent_deploy ? 1 : 0
+  name  = "/${local.ssm_path_prefix}/Config/ApiAgentRejectWhenAtCapacity"
+  type  = "String"
+  value = var.api_agent_reject_when_at_capacity
+}
+
+resource "aws_ssm_parameter" "api_agent_max_queue_wait_seconds" {
+  count = var.api_agent_deploy ? 1 : 0
+  name  = "/${local.ssm_path_prefix}/Config/ApiAgentMaxQueueWaitSeconds"
+  type  = "String"
+  value = var.api_agent_max_queue_wait_seconds
+}
+
+resource "aws_ssm_parameter" "api_agent_settings_managed_by" {
+  count = var.api_agent_deploy ? 1 : 0
+  name  = "/${local.ssm_path_prefix}/Config/ApiAgentSettingsManagedBy"
+  type  = "String"
+  value = var.api_agent_settings_managed_by
+}

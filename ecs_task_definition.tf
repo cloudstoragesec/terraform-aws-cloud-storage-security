@@ -60,6 +60,7 @@ resource "aws_ecs_task_definition" "console" {
         { "name" : "LARGE_FILE_AGENT_TASK_NAME", "value" : "${var.service_name}LargeFileAgent-${local.application_id}" },
         { "name" : "API_AGENT_TASK_NAME", "value" : "${var.service_name}ApiAgent-${local.application_id}" },
         { "name" : "API_AGENT_SERVICE_NAME", "value" : "${var.service_name}ApiAgentService-${local.application_id}" },
+        { "name" : "API_AGENT_SETTINGS_FINGERPRINT", "value" : local.api_agent_settings_fingerprint },
         { "name" : "EFS_AGENT_SERVICE_NAME", "value" : "${var.service_name}EfsAgentService-${local.application_id}" },
         { "name" : "API_LB_NAME", "value" : "${var.service_name}ApiLB-${local.application_id}" },
         { "name" : "API_LB_TG_NAME", "value" : "${var.service_name}ApiTG-${local.application_id}" },
@@ -145,4 +146,26 @@ resource "aws_ecs_task_definition" "console" {
   tags = merge({ (local.application_tag_key) = "ConsoleTaskDefinition" },
     var.custom_resource_tags
   )
+
+  # In IaC-managed mode the Console applies these SSM values on boot: write them before the new Console task starts.
+  depends_on = [
+    aws_ssm_parameter.api_agent_min_agents,
+    aws_ssm_parameter.api_agent_max_agents,
+    aws_ssm_parameter.api_agent_cpu,
+    aws_ssm_parameter.api_agent_memory,
+    aws_ssm_parameter.api_agent_disk_size,
+    aws_ssm_parameter.api_agent_max_scanning_concurrency,
+    aws_ssm_parameter.api_agent_reject_when_at_capacity,
+    aws_ssm_parameter.api_agent_max_queue_wait_seconds,
+    aws_ssm_parameter.api_agent_inbound_cidr,
+    aws_ssm_parameter.api_agent_ssl_cert_arn,
+    aws_ssm_parameter.api_agent_subnets,
+    aws_ssm_parameter.api_agent_lb_subnets,
+    aws_ssm_parameter.api_agent_scanning_engine,
+    aws_ssm_parameter.api_agent_multi_engine_scanning_mode,
+    aws_ssm_parameter.api_agent_enable_asynchronous_scanning,
+    aws_ssm_parameter.api_agent_vpc,
+    aws_ssm_parameter.api_agent_internet_facing_lb,
+    aws_ssm_parameter.api_agent_settings_managed_by,
+  ]
 }
