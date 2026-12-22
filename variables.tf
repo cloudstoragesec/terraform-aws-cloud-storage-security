@@ -527,6 +527,22 @@ variable "api_agent_deploy" {
   default     = false
 }
 
+variable "api_agent_settings_managed_by" {
+  description = <<EOF
+    (Optional) Who manages the API Agent settings after deployment.
+    'Console' (default): change them in the Console.
+    'IaC': terraform apply applies the api_agent_* settings to the existing API Agent when the Console restarts.
+    api_agent_vpc and api_agent_internet_facing_lb are only used when the API Agent is created, because changing
+    them recreates the load balancer. api_agent_allowed_origins is also only used when the API Agent is created.
+  EOF
+  type        = string
+  default     = "Console"
+  validation {
+    condition     = contains(["Console", "IaC"], var.api_agent_settings_managed_by)
+    error_message = "`api_agent_settings_managed_by` must be 'Console' or 'IaC'."
+  }
+}
+
 variable "api_agent_vpc" {
   description = "The VPC in which to place the API Agent and its load balancer. Required when api_agent_deploy is true."
   type        = string
@@ -597,6 +613,32 @@ variable "api_agent_disk_size" {
   description = "Disk size (GB) for the API Agent container. Use a larger value (up to 200 GB) to enable scanning of larger files."
   type        = number
   default     = 20
+}
+
+variable "api_agent_max_scanning_concurrency" {
+  description = "(Optional) Maximum number of files one API Agent scans at the same time. Valid range: 1-100."
+  type        = number
+  default     = 20
+  validation {
+    condition     = var.api_agent_max_scanning_concurrency >= 1 && var.api_agent_max_scanning_concurrency <= 100
+    error_message = "`api_agent_max_scanning_concurrency` must be between 1 and 100."
+  }
+}
+
+variable "api_agent_reject_when_at_capacity" {
+  description = "(Optional) When true, the API Agent rejects synchronous scan requests with HTTP 429 when all scanning slots are busy, instead of queuing them."
+  type        = bool
+  default     = false
+}
+
+variable "api_agent_max_queue_wait_seconds" {
+  description = "(Optional) Seconds a synchronous scan request waits for a free scanning slot before it is rejected with HTTP 429, when api_agent_reject_when_at_capacity is true. Zero rejects immediately. Valid range: 0-300."
+  type        = number
+  default     = 0
+  validation {
+    condition     = var.api_agent_max_queue_wait_seconds >= 0 && var.api_agent_max_queue_wait_seconds <= 300
+    error_message = "`api_agent_max_queue_wait_seconds` must be between 0 and 300."
+  }
 }
 
 variable "api_agent_scanning_engine" {
