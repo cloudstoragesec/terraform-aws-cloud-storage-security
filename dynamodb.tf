@@ -1019,6 +1019,68 @@ resource "aws_dynamodb_table" "user_registrations" {
   )
 }
 
+resource "aws_dynamodb_table" "service_accounts" {
+  name         = "${local.application_id}.ServiceAccounts"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "UserId"
+  point_in_time_recovery {
+    enabled = aws_ssm_parameter.dynamo_point_in_time_recovery_enabled.value
+  }
+
+  attribute {
+    name = "UserId"
+    type = "S"
+  }
+
+  attribute {
+    name = "ClientId"
+    type = "S"
+  }
+
+  global_secondary_index {
+    name            = "ClientIdIndex"
+    hash_key        = "ClientId"
+    projection_type = "ALL"
+  }
+
+  server_side_encryption {
+    enabled     = local.use_dynamo_cmk
+    kms_key_arn = var.dynamo_cmk_key_arn
+  }
+
+  tags = merge({ (local.application_tag_key) = "DynamoTable" },
+    var.custom_resource_tags
+  )
+}
+
+resource "aws_dynamodb_table" "service_account_tokens" {
+  name         = "${local.application_id}.ServiceAccountTokens"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "TokenHash"
+  point_in_time_recovery {
+    enabled = aws_ssm_parameter.dynamo_point_in_time_recovery_enabled.value
+  }
+
+  attribute {
+    name = "TokenHash"
+    type = "S"
+  }
+
+  ttl {
+    attribute_name = "ExpiresAtEpoch"
+    enabled        = true
+  }
+
+  server_side_encryption {
+    enabled     = local.use_dynamo_cmk
+    kms_key_arn = var.dynamo_cmk_key_arn
+  }
+
+  tags = merge({ (local.application_tag_key) = "DynamoTable" },
+    var.custom_resource_tags
+  )
+}
+
 resource "aws_dynamodb_table" "user_visible_groups" {
   name         = "${local.application_id}.UserVisibleGroups"
   billing_mode = "PAY_PER_REQUEST"
